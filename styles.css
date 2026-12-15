@@ -1,0 +1,162 @@
+:root {
+    --brand-primary: #2563eb;
+    --brand-secondary: #4f46e5;
+    --brand-dark: #0f172a;
+    --surface-bg: #f1f5f9;
+}
+
+body {
+    background-color: var(--surface-bg);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+}
+
+/* Navbar */
+.app-navbar {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #4f46e5 100%);
+}
+
+.cart-toggle-btn {
+    border-radius: 999px;
+    padding: 0.45rem 1.15rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cart-toggle-btn:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* Hero Banner */
+.hero-banner {
+    background: linear-gradient(120deg, #0f172a 0%, #1e40af 55%, #4338ca 100%);
+    border-radius: 18px;
+    color: #ffffff;
+    padding: 1.75rem 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-banner::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+}
+
+.hero-stat-pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.875rem;
+    backdrop-filter: blur(4px);
+}
+
+/* Controls Panel */
+.controls-card {
+    border-radius: 16px;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+/* Lesson Cards */
+.lesson-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.lesson-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 2rem rgba(15, 23, 42, 0.12) !important;
+}
+
+.lesson-img-wrapper {
+    position: relative;
+    overflow: hidden;
+    background-color: #e2e8f0;
+}
+
+.lesson-img {
+    height: 170px;
+    width: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.lesson-card:hover .lesson-img {
+    transform: scale(1.04);
+}
+
+.price-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(15, 23, 42, 0.86);
+    color: #ffffff;
+    font-weight: 700;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    backdrop-filter: blur(4px);
+}
+
+.location-badge {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+}
+
+.icon-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background-color: #eff6ff;
+    color: var(--brand-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.teacher-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.82rem;
+    color: #475569;
+}
+
+.spaces-progress {
+    height: 7px;
+    border-radius: 999px;
+    background-color: #e2e8f0;
+}
+
+.add-cart-btn {
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+}
+
+/* Cart & Checkout Cards */
+.checkout-card {
+    border-radius: 16px;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+}
