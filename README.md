@@ -5,3 +5,6 @@ Student ID: M01049180
 - Vue.js 3
 - Bootstrap 5
 - Font Awesome 4.7
+
+## Pages
+- index.html (Lessons)
