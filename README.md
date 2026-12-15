@@ -8,3 +8,4 @@ Student ID: M01049180
 
 ## Pages
 - index.html (Lessons)
+- cart.html (Shopping Cart & Checkout)
