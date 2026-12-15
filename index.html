@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>After-School Lessons &amp; Activities</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    >
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Vue.js 3 CDN  -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+    <div id="app" data-page="lessons">
+        <nav class="navbar navbar-dark app-navbar shadow-sm sticky-top py-3">
+            <div class="container">
+                <a href="index.html" class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0 text-decoration-none">
+                    <i class="fa fa-graduation-cap fa-lg" aria-hidden="true"></i>
+                    <span>{{ sitename }}</span>
+                </a>
+
+                <!-- Shopping Cart button: enabled only when at least 1 lesson is in cart -->
+                <button
+                    class="btn btn-light fw-semibold cart-toggle-btn text-primary"
+                    v-on:click="openCartPage"
+                    v-bind:disabled="cart.length === 0"
+                >
+                    <i class="fa fa-shopping-cart me-2" aria-hidden="true"></i>
+                    Shopping Cart
+                    <span class="badge bg-primary ms-1 rounded-pill">{{ cartItemCount }}</span>
+                </button>
+            </div>
+        </nav>
+
+        <main class="container py-4">
+            <!-- Error  -->
+            <div v-if="errorMessage" class="alert alert-danger shadow-sm rounded-3" role="alert">
+                <i class="fa fa-exclamation-triangle me-2" aria-hidden="true"></i>
+                <strong>Connection Notice:</strong> {{ errorMessage }}
+            </div>
+
+            <!-- Hero Header -->
+            <section class="hero-banner shadow-sm mb-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-7">
+                        <h1 class="h3 fw-bold mb-2">Explore After-School Classes &amp; Clubs</h1>
+                        <p class="mb-0 text-white-50">
+                            Browse subjects, filter by teacher, search across all details, and reserve spaces instantly.
+                        </p>
+                    </div>
+                    <div class="col-lg-5 d-flex flex-wrap gap-2 justify-content-lg-end">
+                        <span class="hero-stat-pill">
+                            <i class="fa fa-book me-1" aria-hidden="true"></i>
+                            {{ sortedLessons.length }} Lessons Shown
+                        </span>
+                        <span class="hero-stat-pill">
+                            <i class="fa fa-users me-1" aria-hidden="true"></i>
+                            {{ totalSpacesLeft }} Spaces Left
+                        </span>
+                        <span class="hero-stat-pill">
+                            <i class="fa fa-shopping-bag me-1" aria-hidden="true"></i>
+                            {{ cartItemCount }} In Cart
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Controls Card: Search, Teacher Filter, and Sort -->
+            <div class="card controls-card shadow-sm mb-4 bg-white">
+                <div class="card-body p-3 p-md-4">
+                    <div class="row g-3 align-items-end">
+                        <!-- [Challenge] Search Input (queries Back-End /search) -->
+                        <div class="col-md-4">
+                            <label for="searchInput" class="form-label fw-semibold small text-uppercase text-muted">
+                                <i class="fa fa-search me-1 text-primary" aria-hidden="true"></i>
+                                Search Lessons
+                            </label>
+                            <div class="input-group">
+                                <input
+                                    id="searchInput"
+                                    type="text"
+                                    class="form-control"
+                                    placeholder="Topic, location, price, spaces..."
+                                    v-model="searchQuery"
+                                >
+                                <button
+                                    class="btn btn-outline-secondary"
+                                    type="button"
+                                    v-if="searchQuery"
+                                    v-on:click="clearSearch"
+                                >
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filter by Teacher -->
+                        <div class="col-md-3">
+                            <label for="teacherSelect" class="form-label fw-semibold small text-uppercase text-muted">
+                                <i class="fa fa-user me-1 text-primary" aria-hidden="true"></i>
+                                Teacher
+                            </label>
+                            <select
+                                id="teacherSelect"
+                                class="form-select"
+                                v-model="selectedTeacherId"
+                                v-on:change="filterByTeacher"
+                            >
+                                <option value="all">All Teachers</option>
+                                <option
+                                    v-for="teacher in teachers"
+                                    v-bind:key="teacher._id"
+                                    v-bind:value="teacher._id"
+                                >
+                                    {{ teacher.firstName }} {{ teacher.lastName }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Sort By Attribute -->
+                        <div class="col-md-3">
+                            <label for="sortAttribute" class="form-label fw-semibold small text-uppercase text-muted">
+                                <i class="fa fa-sort me-1 text-primary" aria-hidden="true"></i>
+                                Sort By
+                            </label>
+                            <select id="sortAttribute" class="form-select" v-model="sortBy">
+                                <option value="topic">Subject</option>
+                                <option value="location">Location</option>
+                                <option value="price">Price</option>
+                                <option value="space">Spaces (Availability)</option>
+                            </select>
+                        </div>
+
+                        <!-- Sort Order: Ascending / Descending -->
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold small text-uppercase text-muted d-block">
+                                Order
+                            </label>
+                            <div class="btn-group w-100" role="group" aria-label="Sort order">
+                                <button
+                                    type="button"
+                                    class="btn"
+                                    v-bind:class="sortOrder === 'asc' ? 'btn-primary' : 'btn-outline-primary'"
+                                    v-on:click="sortOrder = 'asc'"
+                                >
+                                    <i class="fa fa-arrow-up me-1" aria-hidden="true"></i>Asc
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn"
+                                    v-bind:class="sortOrder === 'desc' ? 'btn-primary' : 'btn-outline-primary'"
+                                    v-on:click="sortOrder = 'desc'"
+                                >
+                                    <i class="fa fa-arrow-down me-1" aria-hidden="true"></i>Desc
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="isLoading" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading lessons...</span>
+                </div>
+                <p class="text-muted mt-2">
+                    Loading lessons from server (Render free servers may take up to 50s to wake up)...
+                </p>
+            </div>
+
+            <!-- Empty State -->
+            <div v-else-if="sortedLessons.length === 0" class="card checkout-card text-center py-5 bg-white shadow-sm">
+                <div class="card-body">
+                    <i class="fa fa-search fa-3x text-muted mb-3" aria-hidden="true"></i>
+                    <h4 class="fw-bold">No matching lessons found</h4>
+                    <p class="text-muted mb-3">Try another search term or switch back to "All Teachers".</p>
+                    <button class="btn btn-outline-primary" v-on:click="resetFilters">
+                        Reset Filters
+                    </button>
+                </div>
+            </div>
+
+            <div v-else class="row g-4">
+                <div
+                    class="col-12 col-sm-6 col-lg-4"
+                    v-for="lesson in sortedLessons"
+                    v-bind:key="lesson._id"
+                >
+                    <div class="card lesson-card h-100 shadow-sm bg-white">
+                        <!-- Lesson Image served from Back-End static middleware -->
+                        <div class="lesson-img-wrapper">
+                            <img
+                                v-bind:src="imageAddress(lesson)"
+                                v-bind:alt="lesson.topic + ' lesson image'"
+                                class="lesson-img"
+                            >
+                            <span class="price-badge">£{{ lesson.price }}</span>
+                            <span class="location-badge shadow-sm">
+                                <i class="fa fa-map-marker text-danger me-1" aria-hidden="true"></i>
+                                {{ lesson.location }}
+                            </span>
+                        </div>
+
+                        <div class="card-body d-flex flex-column p-3 p-md-4">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="icon-circle">
+                                    <i
+                                        class="fa"
+                                        v-bind:class="lesson.icon || 'fa-book'"
+                                        aria-hidden="true"
+                                    ></i>
+                                </span>
+                                <h5 class="card-title mb-0 fw-bold">{{ lesson.topic }}</h5>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="teacher-chip">
+                                    <i class="fa fa-user-circle text-primary" aria-hidden="true"></i>
+                                    {{ lesson.teacherFirstName }} {{ lesson.teacherLastName }}
+                                </span>
+                            </div>
+
+                            <!-- Spaces Progress Bar -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="text-muted fw-semibold">Availability</span>
+                                    <span
+                                        class="fw-bold"
+                                        v-bind:class="lesson.space > 2 ? 'text-success' : (lesson.space > 0 ? 'text-warning' : 'text-danger')"
+                                    >
+                                        {{ lesson.space }} spaces left
+                                    </span>
+                                </div>
+                                <div class="progress spaces-progress">
+                                    <div
+                                        class="progress-bar"
+                                        role="progressbar"
+                                        v-bind:class="lesson.space > 2 ? 'bg-success' : (lesson.space > 0 ? 'bg-warning' : 'bg-danger')"
+                                        v-bind:style="{ width: Math.min(100, (lesson.space / 5) * 100) + '%' }"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <!-- Add to Cart button: always visible, disabled when space === 0 -->
+                            <button
+                                class="btn btn-primary add-cart-btn mt-auto w-100"
+                                v-on:click="addToCart(lesson)"
+                                v-bind:disabled="!canAddToCart(lesson)"
+                            >
+                                <i class="fa fa-cart-plus me-2" aria-hidden="true"></i>
+                                <span v-if="canAddToCart(lesson)">Add to Cart</span>
+                                <span v-else>Full (No Spaces)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
